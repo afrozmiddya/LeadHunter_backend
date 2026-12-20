@@ -1,19 +1,22 @@
 import { createClient } from '@supabase/supabase-js';
+import 'dotenv/config';
 
-import dotenv from 'dotenv';
-dotenv.config();
-
-const SUPABASE_URL = process.env.SUPABASE_URL || '';
-const SUPABASE_ANON_KEY = process.env.SUPABASE_ANON_KEY || '';
-
-const supabase = createClient(SUPABASE_URL, SUPABASE_ANON_KEY);
-
+// This script creates a user. Use a disposable test project only.
 async function test() {
-    const { data, error } = await supabase.auth.signUp({
-        email: 'test@example.com',
-        password: 'password123'
+    const { TEST_SUPABASE_URL, TEST_SUPABASE_ANON_KEY, TEST_EMAIL, TEST_PASSWORD } = process.env;
+    if (!TEST_SUPABASE_URL || !TEST_SUPABASE_ANON_KEY || !TEST_EMAIL || !TEST_PASSWORD) {
+        throw new Error('Missing test configuration');
+    }
+    const supabase = createClient(TEST_SUPABASE_URL, TEST_SUPABASE_ANON_KEY);
+    const { error } = await supabase.auth.signUp({
+        email: TEST_EMAIL,
+        password: TEST_PASSWORD,
     });
-    console.log(data, error);
+    if (error) throw error;
+    console.log('Test signup request accepted.');
 }
 
-test();
+test().catch(() => {
+    console.error('Signup check failed. Check test configuration and project settings.');
+    process.exitCode = 1;
+});
